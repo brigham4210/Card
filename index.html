@@ -5,61 +5,325 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cards</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --bg: #0d0f14;
+            --surface: #161922;
+            --text: #f2f3f5;
+            --muted: #8a90a0;
+            --accent: #f5b829;
+            --card-h: clamp(300px, 52vh, 480px);
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f9;
             margin: 0;
-            padding: 20px;
+            min-height: 100vh;
+            font-family: "Inter", system-ui, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(1200px 600px at 10% -10%, rgba(245, 184, 41, 0.10), transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, rgba(80, 120, 255, 0.10), transparent 60%),
+                var(--bg);
+            background-attachment: fixed;
         }
 
-        #folderInput {
-            margin-bottom: 20px;
-        }
-
-        .folder {
-            margin-bottom: 30px;
-        }
-
-        .folder h2 {
-            margin: 0 0 10px;
-        }
-
-        .row {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding-bottom: 10px;
-        }
-
-        .row img {
-            height: 480px;
-            width: auto;
-            object-fit: contain;
-            background: white;
-            border-radius: 15px;
-            border: 5px solid silver;
+        /* ---------- Header ---------- */
+        header {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 28px 32px 8px;
         }
 
         #returnLink {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #333;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
             text-decoration: none;
-            font-weight: bold;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
         }
 
-        #returnLink:hover {
-            text-decoration: underline;
+        #returnLink:hover { color: var(--text); }
+
+        h1 {
+            margin: 18px 0 4px;
+            font-family: "Oswald", sans-serif;
+            font-weight: 700;
+            font-size: clamp(36px, 6vw, 64px);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        h1 span { color: var(--accent); }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        nav.chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+
+        nav.chips a {
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        nav.chips a:hover {
+            border-color: var(--accent);
+            background: rgba(245, 184, 41, 0.08);
+        }
+
+        /* ---------- Sets ---------- */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 8px 0 60px;
+        }
+
+        .folder {
+            margin-top: 40px;
+            scroll-margin-top: 20px;
+        }
+
+        .folder-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 0 32px;
+            margin-bottom: 14px;
+        }
+
+        .folder-head h2 {
+            margin: 0;
+            font-family: "Oswald", sans-serif;
+            font-weight: 500;
+            font-size: 26px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border-left: 4px solid var(--accent);
+            padding-left: 12px;
+            line-height: 1.1;
+        }
+
+        .folder-head .count {
+            display: block;
+            margin-top: 4px;
+            font-family: "Inter", sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        .arrows { display: flex; gap: 8px; }
+
+        .arrows button {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+            transition: border-color 0.2s, opacity 0.2s;
+        }
+
+        .arrows button:hover { border-color: var(--accent); }
+        .arrows button:disabled { opacity: 0.3; cursor: default; border-color: rgba(255, 255, 255, 0.12); }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-padding: 0 32px;
+            padding: 16px 32px 28px;
+            scrollbar-width: thin;
+            scrollbar-color: #2a2f3b transparent;
+            /* fade the edges */
+            mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+        }
+
+        .row::-webkit-scrollbar { height: 8px; }
+        .row::-webkit-scrollbar-thumb { background: #2a2f3b; border-radius: 4px; }
+
+        /* ---------- Card ---------- */
+        .card {
+            position: relative;
+            flex: 0 0 auto;
+            height: var(--card-h);
+            aspect-ratio: 5 / 7;
+            padding: 0;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--surface);
+            cursor: zoom-in;
+            scroll-snap-align: start;
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow:
+                0 0 0 1px rgba(255, 255, 255, 0.08),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card img.loaded { opacity: 1; }
+
+        /* glossy shine that follows the cursor */
+        .card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius);
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%),
+                        rgba(255, 255, 255, 0.28), transparent 45%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        .card:hover,
+        .card:focus-visible {
+            box-shadow:
+                0 0 0 2px var(--accent),
+                0 22px 50px rgba(0, 0, 0, 0.6);
+            outline: none;
+        }
+
+        .card:hover::after { opacity: 1; }
+
+        .card:not(.tilting):hover { transform: translateY(-6px); }
+
+        /* ---------- Lightbox ---------- */
+        #lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            background: rgba(5, 6, 9, 0.92);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s;
+        }
+
+        #lightbox.open { opacity: 1; visibility: visible; }
+
+        #lightbox img {
+            max-height: 88vh;
+            max-width: 88vw;
+            aspect-ratio: 5 / 7;
+            object-fit: contain;
+            border-radius: 18px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+            transform: scale(0.96);
+            transition: transform 0.25s ease;
+        }
+
+        #lightbox.open img { transform: scale(1); }
+
+        #lightbox .lb-btn {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(22, 25, 34, 0.8);
+            color: var(--text);
+            font-size: 22px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        #lightbox .lb-btn:hover { border-color: var(--accent); }
+
+        #lbClose { top: 20px; right: 20px; }
+        #lbPrev { left: 20px; top: 50%; transform: translateY(-50%); }
+        #lbNext { right: 20px; top: 50%; transform: translateY(-50%); }
+
+        #lbCaption {
+            position: absolute;
+            bottom: 18px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            letter-spacing: 0.06em;
+        }
+
+        /* ---------- Small screens ---------- */
+        @media (max-width: 640px) {
+            header { padding: 20px 16px 4px; }
+            .folder-head { padding: 0 16px; }
+            .row { padding: 12px 16px 22px; gap: 14px; scroll-padding: 0 16px; }
+            .arrows { display: none; }
+            #lbPrev, #lbNext { top: auto; bottom: 48px; transform: none; }
+            #lightbox img { max-height: 76vh; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; scroll-behavior: auto !important; }
         }
     </style>
 </head>
 
 <body>
 
-    <a id="returnLink" href="/#cards">&larr; Return</a>
+    <header>
+        <a id="returnLink" href="/#cards">&larr; Return</a>
+        <h1>Card <span>Collection</span></h1>
+        <p class="subtitle" id="subtitle"></p>
+        <nav class="chips" id="chips"></nav>
+    </header>
 
-    <div id="gallery"></div>
+    <main id="gallery"></main>
+
+    <div id="lightbox" aria-hidden="true">
+        <button class="lb-btn" id="lbClose" aria-label="Close">&times;</button>
+        <button class="lb-btn" id="lbPrev" aria-label="Previous card">&#8249;</button>
+        <img id="lbImg" alt="">
+        <button class="lb-btn" id="lbNext" aria-label="Next card">&#8250;</button>
+        <div id="lbCaption"></div>
+    </div>
 
     <script>
         // Add a folder name and its image paths here to display a new row
@@ -109,35 +373,174 @@
         };
 
         const gallery = document.getElementById("gallery");
+        const chips = document.getElementById("chips");
+        const canTilt = window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches;
+
+        const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+        // Small copy made by make_thumbs.py: "Joker/Slide1.jpeg" -> "thumbs/Joker/Slide1.webp"
+        const thumb = path => "thumbs/" + path.replace(/\.[^.]+$/, ".webp");
+
+        const total = Object.values(folders).reduce((n, list) => n + list.length, 0);
+        document.getElementById("subtitle").textContent =
+            `${total} cards across ${Object.keys(folders).length} sets`;
 
         // Create one row per folder
-        for (const folderName of Object.keys(folders)) {
+        for (const [folderName, paths] of Object.entries(folders)) {
+            const id = slug(folderName);
 
-            const folder = document.createElement("div");
+            const chip = document.createElement("a");
+            chip.href = "#" + id;
+            chip.textContent = folderName;
+            chips.appendChild(chip);
+
+            const folder = document.createElement("section");
             folder.className = "folder";
+            folder.id = id;
 
-            const title = document.createElement("h2");
-            title.textContent = folderName;
+            const head = document.createElement("div");
+            head.className = "folder-head";
+            head.innerHTML = `
+                <h2>${folderName}<span class="count">${paths.length} CARDS</span></h2>
+                <div class="arrows">
+                    <button aria-label="Scroll left">&#8249;</button>
+                    <button aria-label="Scroll right">&#8250;</button>
+                </div>`;
 
             const row = document.createElement("div");
             row.className = "row";
 
-            for (const path of folders[folderName]) {
+            paths.forEach((path, i) => {
+                const card = document.createElement("button");
+                card.className = "card";
+                card.setAttribute("aria-label", `${folderName} card ${i + 1}`);
 
                 const img = document.createElement("img");
+                img.alt = `${folderName} card ${i + 1}`;
+                img.loading = "lazy";
+                img.decoding = "async";
+                img.addEventListener("load", () => img.classList.add("loaded"));
+                // Fall back to the original if a thumbnail hasn't been generated yet
+                img.addEventListener("error", () => { if (img.src.includes("thumbs/")) img.src = path; }, { once: true });
+                img.src = thumb(path);
+                if (img.complete) img.classList.add("loaded");
 
-                img.src = path;
-                img.alt = path;
-                img.title = path;
+                card.appendChild(img);
+                card.addEventListener("click", () => openLightbox(folderName, i));
+                if (canTilt) addTilt(card);
+                row.appendChild(card);
+            });
 
-                row.appendChild(img);
-            }
+            // Scroll arrows
+            const [left, right] = head.querySelectorAll(".arrows button");
+            const step = () => row.clientWidth * 0.8;
+            left.addEventListener("click", () => row.scrollBy({ left: -step(), behavior: "smooth" }));
+            right.addEventListener("click", () => row.scrollBy({ left: step(), behavior: "smooth" }));
+            const updateArrows = () => {
+                left.disabled = row.scrollLeft <= 2;
+                right.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+            };
+            row.addEventListener("scroll", updateArrows, { passive: true });
+            window.addEventListener("resize", updateArrows);
+            requestAnimationFrame(updateArrows);
 
-            folder.appendChild(title);
+            folder.appendChild(head);
             folder.appendChild(row);
-
             gallery.appendChild(folder);
         }
+
+        // 3D tilt + shine following the cursor
+        function addTilt(card) {
+            card.addEventListener("pointermove", e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width;
+                const y = (e.clientY - r.top) / r.height;
+                card.classList.add("tilting");
+                card.style.transform =
+                    `perspective(900px) rotateY(${(x - 0.5) * 14}deg) rotateX(${(0.5 - y) * 14}deg) translateY(-6px)`;
+                card.style.setProperty("--mx", `${x * 100}%`);
+                card.style.setProperty("--my", `${y * 100}%`);
+            });
+            card.addEventListener("pointerleave", () => {
+                card.classList.remove("tilting");
+                card.style.transform = "";
+            });
+        }
+
+        // ---------- Lightbox ----------
+        const lb = document.getElementById("lightbox");
+        const lbImg = document.getElementById("lbImg");
+        const lbCaption = document.getElementById("lbCaption");
+        let current = { set: null, index: 0 };
+        let lastFocus = null;
+
+        let showToken = 0;
+
+        function showCard() {
+            const list = folders[current.set];
+            const full = list[current.index];
+            const token = ++showToken;
+
+            // Show the thumbnail instantly, then swap in the full-size image once it has loaded
+            lbImg.src = thumb(full);
+            lbImg.alt = `${current.set} card ${current.index + 1}`;
+            lbCaption.textContent = `${current.set.toUpperCase()}  ·  ${current.index + 1} / ${list.length}`;
+
+            const hi = new Image();
+            hi.onload = () => { if (token === showToken) lbImg.src = full; };
+            hi.src = full;
+
+            // preload neighbours
+            [1, -1].forEach(d => {
+                const n = (current.index + d + list.length) % list.length;
+                new Image().src = list[n];
+            });
+        }
+
+        function openLightbox(set, index) {
+            lastFocus = document.activeElement;
+            current = { set, index };
+            showCard();
+            lb.classList.add("open");
+            lb.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            document.getElementById("lbClose").focus();
+        }
+
+        function closeLightbox() {
+            lb.classList.remove("open");
+            lb.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            if (lastFocus) lastFocus.focus();
+        }
+
+        function move(d) {
+            const len = folders[current.set].length;
+            current.index = (current.index + d + len) % len;
+            showCard();
+        }
+
+        document.getElementById("lbClose").addEventListener("click", closeLightbox);
+        document.getElementById("lbPrev").addEventListener("click", e => { e.stopPropagation(); move(-1); });
+        document.getElementById("lbNext").addEventListener("click", e => { e.stopPropagation(); move(1); });
+        lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
+
+        document.addEventListener("keydown", e => {
+            if (!lb.classList.contains("open")) return;
+            if (e.key === "Escape") closeLightbox();
+            if (e.key === "ArrowLeft") move(-1);
+            if (e.key === "ArrowRight") move(1);
+        });
+
+        // Swipe on touch screens
+        let touchX = null;
+        lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+        lb.addEventListener("touchend", e => {
+            if (touchX === null) return;
+            const dx = e.changedTouches[0].clientX - touchX;
+            if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+            touchX = null;
+        });
     </script>
 
 </body>
